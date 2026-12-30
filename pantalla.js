@@ -23,14 +23,6 @@
   const turn = matchMedia("(orientation: landscape)");
   turn.addEventListener("change", () => { for (const t of [100, 500, 1200]) setTimeout(again, t); });
 
-  // Para ver en una captura qué cree el móvil que mide (provisional, hasta que se vea bien en el de Marcos).
-  window.medidas = () => {
-    const v = window.visualViewport, r = document.getElementById("canvas").getBoundingClientRect(), s = getComputedStyle(edges);
-    const n = (...a) => a.map(x => Math.round(parseFloat(x))).join(" ");
-    return `v ${n(wide(), high())} | vv ${n(v.width, v.height, v.offsetLeft, v.offsetTop)} | h ${n(room.clientWidth, room.clientHeight)}\n`
-      + `c ${n(r.x, r.y, r.width, r.height)} | s ${n(screen.width, screen.height)} | b ${n(s.paddingLeft, s.paddingTop, s.paddingRight, s.paddingBottom)} | y ${n(scrollX, scrollY)} | ${window.sinBarra() ? "app" : "web"}`;
-  };
-
   // Lo que tapan la muesca y las esquinas: izquierda, arriba, derecha. Lo lee tactil.gd.
   window.margenes = () => {
     const s = getComputedStyle(edges);
