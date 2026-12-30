@@ -13,14 +13,24 @@ if (typeof window === "undefined") {
       return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
     }));
   });
-} else if (!window.crossOriginIsolated && navigator.serviceWorker) {
+} else if (!window.crossOriginIsolated) {
+  // La primera vez hay que recargar una vez; mientras, se tapa el aviso de error de Godot.
+  const note = document.createElement("div");
+  note.style.cssText = "position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:#332b3b;color:#fff;font:18px/1.5 sans-serif;text-align:center";
+  note.textContent = "Preparando…";
+  document.addEventListener("DOMContentLoaded", () => document.body.append(note));
+  const fail = () => { note.textContent = "Este navegador no puede abrir el juego. Copia el enlace y ábrelo en Chrome o en Safari, sin modo incógnito."; };
   const again = () => {   // una sola vez seguida, para no recargar sin fin
-    if (sessionStorage.getItem("aislado")) return;
+    if (sessionStorage.getItem("aislado")) return fail();
     sessionStorage.setItem("aislado", "1");
     location.reload();
   };
-  navigator.serviceWorker.addEventListener("controllerchange", again);
-  navigator.serviceWorker.register("aislar.js").then(() => { if (navigator.serviceWorker.controller) again(); });
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener("controllerchange", again);
+    navigator.serviceWorker.register("aislar.js").then(() => { if (navigator.serviceWorker.controller) again(); }, fail);
+  } else {
+    fail();
+  }
 } else {
   sessionStorage.removeItem("aislado");
 }
