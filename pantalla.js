@@ -2,7 +2,7 @@
 (() => {
   const css = document.createElement("style");
   css.textContent = `
-    html, body { background: #332b3b !important; position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+    html, body { background: #332b3b !important; width: 100%; height: 100%; overflow: hidden; }
     #canvas { position: fixed; left: 0; top: 0; }
     #hueco { position: fixed; inset: 0; visibility: hidden; pointer-events: none; }
     #bordes { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }`;
@@ -10,10 +10,26 @@
   const make = id => { const d = document.createElement("div"); d.id = id; document.documentElement.append(d); return d; };
   const room = make("hueco"), edges = make("bordes");
   // Godot pregunta el tamaño con innerWidth e innerHeight: se le da el del hueco que hay de verdad.
-  const wide = window.innerWidth, high = window.innerHeight;
-  Object.defineProperty(window, "innerWidth", { configurable: true, get: () => room.clientWidth || wide });
-  Object.defineProperty(window, "innerHeight", { configurable: true, get: () => room.clientHeight || high });
-  for (const when of ["resize", "orientationchange"]) window.addEventListener(when, () => setTimeout(() => window.scrollTo(0, 0), 300));
+  const own = name => Object.getOwnPropertyDescriptor(window, name).get.bind(window);
+  const wide = own("innerWidth"), high = own("innerHeight");
+  Object.defineProperty(window, "innerWidth", { configurable: true, get: () => room.clientWidth || wide() });
+  Object.defineProperty(window, "innerHeight", { configurable: true, get: () => room.clientHeight || high() });
+  // Al girar, el iPhone puede quedarse con las medidas de antes: quitar y poner esta etiqueta le hace medir otra vez.
+  const view = document.querySelector("meta[name=viewport]"), said = view.content;
+  const again = () => {
+    view.content = said.replace(", viewport-fit=cover", "");
+    requestAnimationFrame(() => { view.content = said; window.scrollTo(0, 0); });
+  };
+  const turn = matchMedia("(orientation: landscape)");
+  turn.addEventListener("change", () => { for (const t of [100, 500, 1200]) setTimeout(again, t); });
+
+  // Para ver en una captura qué cree el móvil que mide (provisional, hasta que se vea bien en el de Marcos).
+  window.medidas = () => {
+    const v = window.visualViewport, r = document.getElementById("canvas").getBoundingClientRect(), s = getComputedStyle(edges);
+    const n = (...a) => a.map(x => Math.round(parseFloat(x))).join(" ");
+    return `v ${n(wide(), high())} | vv ${n(v.width, v.height, v.offsetLeft, v.offsetTop)} | h ${n(room.clientWidth, room.clientHeight)}\n`
+      + `c ${n(r.x, r.y, r.width, r.height)} | s ${n(screen.width, screen.height)} | b ${n(s.paddingLeft, s.paddingTop, s.paddingRight, s.paddingBottom)} | y ${n(scrollX, scrollY)} | ${window.sinBarra() ? "app" : "web"}`;
+  };
 
   // Lo que tapan la muesca y las esquinas: izquierda, arriba, derecha. Lo lee tactil.gd.
   window.margenes = () => {
