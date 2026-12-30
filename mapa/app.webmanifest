@@ -1,0 +1,12 @@
+{
+  "name": "Take the Fortress",
+  "short_name": "Fortress",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#332b3b",
+  "theme_color": "#332b3b",
+  "icons": [{ "src": "icono.png", "sizes": "512x512", "type": "image/png" }]
+}
