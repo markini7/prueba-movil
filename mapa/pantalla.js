@@ -3,7 +3,7 @@
   const css = document.createElement("style");
   css.textContent = `
     html, body { background: #332b3b !important; width: 100%; height: 100%; overflow: hidden; }
-    #canvas { position: fixed; left: 0; top: 0; }
+    #canvas { position: fixed; left: 0; top: 0; image-rendering: pixelated; }
     #hueco { position: fixed; inset: 0; visibility: hidden; pointer-events: none; }
     #bordes { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }`;
   document.head.append(css);
